@@ -2,6 +2,8 @@
 
 6-column Corne on Seeeduino Xiao BLE, running ZMK v0.3. Right side has a rotary encoder for volume.
 
+The same layout also builds for a stock Corne on nice!nano v2 (`corne_left` / `corne_right`), from `config/corne.keymap`: a 42-key port without the encoder. Keep it in sync with `boards/shields/corne_xiao_v2/corne_xiao_v2.keymap`.
+
 **[Miryoku](https://github.com/manna-harbour/miryoku) layout (Colemak), optimised for the Corne.** The core 36 keys (3×5 + 3 thumbs per half) are canonical Miryoku: 8 layers, each activated by a thumb (or the Z / `/` keys for Button) on the **opposite** hand from the layer's content. The Corne's outer columns hold convenience keys (Tab, BkSp, Ctrl, `-`, `'`, Shift), all of which are also reachable from the core 36.
 
 Clipboard keys use macOS shortcuts (⌘Z / ⌘X / ⌘C / ⌘V / ⇧⌘Z).

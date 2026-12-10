@@ -1,0 +1,238 @@
+/*
+ * Miryoku layout for stock Corne / nice!nano v2 (ZMK v0.3), macOS clipboard shortcuts.
+ *
+ * Port of boards/shields/corne_xiao_v2/corne_xiao_v2.keymap to the 42-key stock
+ * corne shield (no encoder buttons/knobs). Keep the two in sync when changing layers.
+ *
+ * Core 36 keys (3x5 + 3 thumbs per half) follow canonical Miryoku Colemak.
+ * macOS input source must be ABC / U.S. (Colemak lives in the firmware).
+ * Corne optimisations:
+ *   - Outer columns carry convenience keys (Tab/Bspc/Ctrl | -_/'"/Shift).
+ *     Everything except "-" is also reachable from the core 36 (- lives on NUM).
+ *   - Positional ("opposite hand") homerow mods with balanced flavor to cut misfires.
+ *   - Thumb layer-taps get quick-tap so Space/Bspc auto-repeat on tap-then-hold.
+ *   - Bootloader is double-tap protected (like Miryoku's TD(BOOT)).
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
+#include <dt-bindings/zmk/mouse.h>
+
+#define BASE   0
+#define BUTTON 1
+#define NAV    2
+#define MOUSE  3
+#define MEDIA  4
+#define NUM    5
+#define SYM    6
+#define FUN    7
+
+// macOS clipboard
+#define U_UND LG(Z)
+#define U_RDO LG(LS(Z))
+#define U_CUT LG(X)
+#define U_CPY LG(C)
+#define U_PST LG(V)
+
+// Key positions (42 total: 12+12+12+6)
+// Row 0:  0  1  2  3  4  5  |  6  7  8  9 10 11
+// Row 1: 12 13 14 15 16 17  | 18 19 20 21 22 23
+// Row 2: 24 25 26 27 28 29  | 30 31 32 33 34 35
+// Thumb: 36 37 38           | 39 40 41
+#define KEYS_L 0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29
+#define KEYS_R 6 7 8 9 10 11 18 19 20 21 22 23 30 31 32 33 34 35
+#define THUMBS 36 37 38 39 40 41
+
+&lt {
+    quick-tap-ms = <200>;
+};
+
+/ {
+    combos {
+        compatible = "zmk,combos";
+
+        combo_studio_unlock {
+            timeout-ms = <50>;
+            key-positions = <0 1>;
+            bindings = <&studio_unlock>;
+        };
+    };
+
+    behaviors {
+        // Left-hand mods: hold only when followed by a right-hand key or any thumb
+        hml: homerow_mod_left {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            flavor = "balanced";
+            hold-trigger-key-positions = <KEYS_R THUMBS>;
+            hold-trigger-on-release;
+            bindings = <&kp>, <&kp>;
+        };
+
+        // Right-hand mods: hold only when followed by a left-hand key or any thumb
+        hmr: homerow_mod_right {
+            compatible = "zmk,behavior-hold-tap";
+            #binding-cells = <2>;
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            flavor = "balanced";
+            hold-trigger-key-positions = <KEYS_L THUMBS>;
+            hold-trigger-on-release;
+            bindings = <&kp>, <&kp>;
+        };
+
+        // Double-tap to enter bootloader; single tap does nothing
+        td_boot: tap_dance_boot {
+            compatible = "zmk,behavior-tap-dance";
+            #binding-cells = <0>;
+            tapping-term-ms = <200>;
+            bindings = <&none>, <&bootloader>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │ Tab  │  Q   │  W   │  F   │  P   │  G   │   │  J   │  L   │  U   │  Y   │  '   │ - _  │
+        // │ Bspc │CTL/A │ALT/R │GUI/S │SFT/T │  D   │   │  H   │SFT/N │GUI/E │ALT/I │CTL/O │ ' "  │
+        // │ Ctrl │BTN/Z │AGR/X │  C   │  V   │  B   │   │  K   │  M   │  ,   │AGR/. │BTN// │ Sft  │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │MED/⎋ │NAV/⎵ │MSE/⇥ │   │SYM/↵ │NUM/⌫ │FUN/⌦ │
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        base_layer {
+            display-name = "base";
+            bindings = <
+&kp TAB    &kp Q          &kp W         &kp F          &kp P          &kp G                         &kp J          &kp L          &kp U          &kp Y          &kp SQT          &kp MINUS
+&kp BSPC   &hml LCTRL A    &hml LALT R   &hml LGUI S   &hml LSHFT T   &kp D                         &kp H          &hmr RSHFT N   &hmr LGUI E   &hmr LALT I    &hmr LCTRL O      &kp SQT
+&kp LCTRL &lt BUTTON Z &hml RALT X &kp C &kp V &kp B &kp K &kp M &kp COMMA &hmr RALT DOT &lt BUTTON FSLH &kp RSHFT
+                                        &lt MEDIA ESC  &lt NAV SPC    &lt MOUSE TAB                 &lt SYM RET    &lt NUM BSPC   &lt FUN DEL
+            >;
+        };
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │      │ Undo │ Cut  │ Copy │Paste │ Redo │   │ Redo │Paste │ Copy │ Cut  │ Undo │      │
+        // │      │ CTL  │ ALT  │ GUI  │ SFT  │      │   │      │ SFT  │ GUI  │ ALT  │ CTL  │      │
+        // │      │ Undo │ Cut  │ Copy │Paste │ Redo │   │ Redo │Paste │ Copy │ Cut  │ Undo │      │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │MClick│LClick│RClick│   │RClick│LClick│MClick│
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        button_layer {
+            display-name = "button";
+            bindings = <
+&trans  &kp U_UND  &kp U_CUT  &kp U_CPY   &kp U_PST   &kp U_RDO                 &kp U_RDO  &kp U_PST   &kp U_CPY   &kp U_CUT  &kp U_UND  &trans
+&trans  &kp LCTRL   &kp LALT   &kp LGUI   &kp LSHFT   &none                     &none      &kp LSHFT   &kp LGUI   &kp LALT   &kp LCTRL   &trans
+&trans &kp U_UND &kp U_CUT &kp U_CPY &kp U_PST &kp U_RDO &kp U_RDO &kp U_PST &kp U_CPY &kp U_CUT &kp U_UND &trans
+                              &mkp MCLK   &mkp LCLK   &mkp RCLK                 &mkp RCLK  &mkp LCLK   &mkp MCLK
+            >;
+        };
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │      │Boot²│      │      │      │      │   │ Redo │Paste │ Copy │ Cut  │ Undo │      │
+        // │      │ CTL  │ ALT  │ GUI  │ SFT  │      │   │CapsW │  ←   │  ↓   │  ↑   │  →   │      │
+        // │      │      │ AGR  │      │      │      │   │ Ins  │ Home │ PgDn │ PgUp │ End  │      │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │      │ held │      │   │  ↵   │  ⌫   │  ⌦   │
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        nav_layer {
+            display-name = "nav";
+            bindings = <
+&trans  &td_boot   &none      &none       &none       &none                     &kp U_RDO    &kp U_PST  &kp U_CPY  &kp U_CUT   &kp U_UND   &trans
+&trans  &kp LCTRL   &kp LALT   &kp LGUI   &kp LSHFT   &none                     &caps_word   &kp LEFT   &kp DOWN   &kp UP      &kp RIGHT   &trans
+&trans &none &kp RALT &none &none &none &kp INS &kp HOME &kp PG_DN &kp PG_UP &kp END &trans
+                              &none       &trans      &none                     &kp RET      &kp BSPC   &kp DEL
+            >;
+        };
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │      │Boot²│      │      │      │      │   │ Redo │Paste │ Copy │ Cut  │ Undo │      │
+        // │      │ CTL  │ ALT  │ GUI  │ SFT  │      │   │      │ M←   │ M↓   │ M↑   │ M→   │      │
+        // │      │      │ AGR  │      │      │      │   │      │ W←   │ W↓   │ W↑   │ W→   │      │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │      │      │ held │   │RClick│LClick│MClick│
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        mouse_layer {
+            display-name = "mouse";
+            bindings = <
+&trans  &td_boot   &none      &none       &none       &none                     &kp U_RDO  &kp U_PST       &kp U_CPY       &kp U_CUT     &kp U_UND        &trans
+&trans  &kp LCTRL   &kp LALT   &kp LGUI   &kp LSHFT   &none                     &none      &mmv MOVE_LEFT  &mmv MOVE_DOWN  &mmv MOVE_UP  &mmv MOVE_RIGHT  &trans
+&trans &none &kp RALT &none &none &none &none &msc SCRL_LEFT &msc SCRL_DOWN &msc SCRL_UP &msc SCRL_RIGHT &trans
+                              &none       &none       &trans                    &mkp RCLK  &mkp LCLK       &mkp MCLK
+            >;
+        };
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │      │Boot²│      │      │      │      │   │ BT0  │ BT1  │ BT2  │ BT3  │ BT4  │      │
+        // │      │ CTL  │ ALT  │ GUI  │ SFT  │      │   │USB/BT│ Prev │ Vol- │ Vol+ │ Next │      │
+        // │      │      │ AGR  │      │      │      │   │BT clr│      │      │      │      │      │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │ held │      │      │   │ Stop │ Play │ Mute │
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        media_layer {
+            display-name = "media";
+            bindings = <
+&trans  &td_boot   &none      &none       &none       &none                     &bt BT_SEL 0   &bt BT_SEL 1  &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4  &trans
+&trans  &kp LCTRL   &kp LALT   &kp LGUI   &kp LSHFT   &none                     &out OUT_TOG   &kp C_PREV    &kp C_VOL_DN  &kp C_VOL_UP  &kp C_NEXT    &trans
+&trans &none &kp RALT &none &none &none &bt BT_CLR &none &none &none &none &trans
+                              &trans      &none       &none                     &kp C_STOP     &kp C_PP      &kp C_MUTE
+            >;
+        };
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │      │  [   │  7   │  8   │  9   │  ]   │   │      │      │      │      │Boot²│      │
+        // │      │  ;   │  4   │  5   │  6   │  =   │   │      │ SFT  │ GUI  │ ALT  │ CTL  │      │
+        // │      │  `   │  1   │  2   │  3   │  \   │   │      │      │      │ AGR  │      │      │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │  .   │  0   │  -   │   │      │ held │      │
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        num_layer {
+            display-name = "num";
+            bindings = <
+&trans  &kp LBKT   &kp N7     &kp N8      &kp N9      &kp RBKT                  &none      &none       &none       &none      &td_boot   &trans
+&trans  &kp SEMI   &kp N4     &kp N5      &kp N6      &kp EQUAL                 &none      &kp LSHFT   &kp LGUI   &kp LALT   &kp LCTRL   &trans
+&trans &kp GRAVE &kp N1 &kp N2 &kp N3 &kp BSLH &none &none &none &kp RALT &none &trans
+                              &kp DOT     &kp N0      &kp MINUS                 &none      &trans      &none
+            >;
+        };
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │      │  {   │  &   │  *   │  (   │  }   │   │      │      │      │      │Boot²│      │
+        // │      │  :   │  $   │  %   │  ^   │  +   │   │      │ SFT  │ GUI  │ ALT  │ CTL  │      │
+        // │      │  ~   │  !   │  @   │  #   │  |   │   │      │      │      │ AGR  │      │      │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │  (   │  )   │  _   │   │ held │      │      │
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        sym_layer {
+            display-name = "sym";
+            bindings = <
+&trans  &kp LBRC   &kp AMPS   &kp ASTRK   &kp LPAR    &kp RBRC                  &none      &none       &none       &none      &td_boot   &trans
+&trans  &kp COLON  &kp DLLR   &kp PRCNT   &kp CARET   &kp PLUS                  &none      &kp LSHFT   &kp LGUI   &kp LALT   &kp LCTRL   &trans
+&trans &kp TILDE &kp EXCL &kp AT &kp HASH &kp PIPE &none &none &none &kp RALT &none &trans
+                              &kp LPAR    &kp RPAR    &kp UNDER                 &trans     &none       &none
+            >;
+        };
+
+        // ╭──────┬──────┬──────┬──────┬──────┬──────╮   ╭──────┬──────┬──────┬──────┬──────┬──────╮
+        // │      │ F12  │  F7  │  F8  │  F9  │PrtSc │   │      │      │      │      │Boot²│      │
+        // │      │ F11  │  F4  │  F5  │  F6  │ScrLk │   │      │ SFT  │ GUI  │ ALT  │ CTL  │      │
+        // │      │ F10  │  F1  │  F2  │  F3  │Pause │   │      │      │      │ AGR  │      │      │
+        // ╰──────┴──────┴──────┼──────┼──────┼──────┤   ├──────┼──────┼──────┼──────┴──────┴──────╯
+        //                      │ Menu │  ⎵   │  ⇥   │   │      │      │ held │
+        //                      ╰──────┴──────┴──────╯   ╰──────┴──────┴──────╯
+        fun_layer {
+            display-name = "fun";
+            bindings = <
+&trans  &kp F12    &kp F7     &kp F8      &kp F9      &kp PSCRN                 &none      &none       &none       &none      &td_boot   &trans
+&trans  &kp F11    &kp F4     &kp F5      &kp F6      &kp SLCK                  &none      &kp LSHFT   &kp LGUI   &kp LALT   &kp LCTRL   &trans
+&trans &kp F10 &kp F1 &kp F2 &kp F3 &kp PAUSE_BREAK &none &none &none &kp RALT &none &trans
+                              &kp K_APP   &kp SPC     &kp TAB                   &none      &none       &trans
+            >;
+        };
+    };
+};

@@ -4,7 +4,7 @@
 
 The same layout also builds for a stock Corne on nice!nano v2 (`corne_left` / `corne_right`), from `config/corne.keymap`: a 42-key port without the encoder. Keep it in sync with `boards/shields/corne_xiao_v2/corne_xiao_v2.keymap`.
 
-**[Miryoku](https://github.com/manna-harbour/miryoku) layout (Colemak), optimised for the Corne.** The core 36 keys (3×5 + 3 thumbs per half) are canonical Miryoku: 8 layers, each activated by a thumb (or the Z / `/` keys for Button) on the **opposite** hand from the layer's content. The Corne's outer columns hold convenience keys (Tab, BkSp, Ctrl, `-`, `'`, Shift). One change from canonical Miryoku: the key right of Y is Colemak `;` (`:` shifted) instead of `'`, so `'` lives only on the outer column. `-` is also on NUM.
+**[Miryoku](https://github.com/manna-harbour/miryoku) layout (Colemak), optimised for the Corne.** The core 36 keys (3×5 + 3 thumbs per half) are canonical Miryoku: 8 layers, each activated by a thumb (or the Z / `/` keys for Button) on the **opposite** hand from the layer's content. The Corne's outer columns hold convenience keys (Tab, BkSp, Ctrl, `-`, `'`, Shift), all of which are also reachable from the core 36.
 
 Clipboard keys use macOS shortcuts (⌘Z / ⌘X / ⌘C / ⌘V / ⇧⌘Z).
 
@@ -25,7 +25,7 @@ Tap = the labeled key. Hold = the layer. Tap-then-hold repeats the tap key (e.g.
 ### 0 — base
 
 ```
-Tab   Q      W      F      P      G              J      L      U      Y      ; :    - _
+Tab   Q      W      F      P      G              J      L      U      Y      '      - _
 BkSp  CTL/A  ALT/R  GUI/S  SFT/T  D              H      SFT/N  GUI/E  ALT/I  CTL/O  ' "
 Ctrl  BTN/Z  AGR/X  C      V      B   [encoder]  K      M      ,      AGR/.  BTN//  Shift
              MED/⎋  NAV/⎵  MSE/⇥                 SYM/↵  NUM/⌫  FUN/⌦
